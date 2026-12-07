@@ -529,6 +529,7 @@ func run(ctx context.Context) {
 
 	var h http.Handler
 	h = s
+	h = internal.RealIPNetwork(h)
 	h = internal.CustomRealIPHeader(*customRealIPHeader, h)
 	h = internal.RemoteXRealIP(*useRemoteAddress, *bindNetwork, h)
 	h = internal.XForwardedForToXRealIP(h)
