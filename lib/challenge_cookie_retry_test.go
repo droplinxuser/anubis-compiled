@@ -1,13 +1,19 @@
 package lib
 
 import (
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/TecharoHQ/anubis"
 	"github.com/TecharoHQ/anubis/internal"
+	"github.com/TecharoHQ/anubis/lib/challenge"
+	"github.com/TecharoHQ/anubis/lib/config"
+	"github.com/TecharoHQ/anubis/lib/policy"
+	"github.com/TecharoHQ/anubis/lib/store"
 )
 
 // passChallengeCookie submits a solved zero difficulty challenge, optionally
@@ -171,7 +177,55 @@ func TestMissingVerificationCookieRetryIssuesFreshChallenge(t *testing.T) {
 	if fresh == nil {
 		t.Fatal("retry did not issue a new verification cookie")
 	}
-	if fresh.Value == c.ID {
-		t.Error("retry reused the old challenge")
+	// uss: one live challenge per address, so the retry hands the same unspent
+	// challenge out again with its verification cookie set anew.
+	if fresh.Value != c.ID {
+		t.Errorf("retry issued %q, want the address's live challenge %q", fresh.Value, c.ID)
+	}
+}
+
+// uss: an address gets one live challenge, not one per request, so a client
+// that never keeps cookies cannot grow the memory store with its request
+// rate.  Another address gets its own.
+func TestChallengePerAddressReused(t *testing.T) {
+	srv := spawnAnubis(t, Options{Next: http.NewServeMux(), Policy: loadPolicies(t, "testdata/zero_difficulty.yaml", 0)})
+	req := func(ip string) *http.Request {
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		r.Header.Set("X-Real-IP", ip)
+		r.Header.Set("User-Agent", "Mozilla/5.0")
+		return r
+	}
+	rule := &policy.Bot{Name: "t", Action: config.RuleChallenge, Challenge: &config.ChallengeRules{Algorithm: "fast", Difficulty: 1}}
+	cr := policy.CheckResult{Name: "t", Rule: config.RuleChallenge}
+	a, err := srv.issueChallenge(t.Context(), req("192.0.2.1"), slog.Default(), cr, rule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := srv.issueChallenge(t.Context(), req("192.0.2.1"), slog.Default(), cr, rule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.ID != b.ID {
+		t.Errorf("same address got two challenges: %s, %s", a.ID, b.ID)
+	}
+	c, err := srv.issueChallenge(t.Context(), req("192.0.2.2"), slog.Default(), cr, rule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.ID == a.ID {
+		t.Error("another address got the same challenge")
+	}
+	// Spent: the address gets a new one.
+	a.Spent = true
+	j := store.JSON[challenge.Challenge]{Underlying: srv.store}
+	if err := j.Set(t.Context(), "challenge:"+a.ID, *a, time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	d, err := srv.issueChallenge(t.Context(), req("192.0.2.1"), slog.Default(), cr, rule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.ID == a.ID {
+		t.Error("a spent challenge was handed out again")
 	}
 }

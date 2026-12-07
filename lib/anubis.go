@@ -191,6 +191,24 @@ func (s *Server) issueChallenge(ctx context.Context, r *http.Request, lg *slog.L
 		}
 	}
 
+	// uss: one live challenge per address.  A client that never keeps cookies
+	// (most scrapers) used to get a new 30-minute store entry on every
+	// request, so the memory store grew with the request rate; it now grows
+	// with the number of addresses.  Only an unspent challenge of the same
+	// rule with at least 5 minutes left is handed out again.
+	j := store.JSON[challenge.Challenge]{Underlying: s.store}
+	ipKey := ""
+	if ip := r.Header.Get("X-Real-IP"); ip != "" {
+		ipKey = "challenge-ip:" + internal.SHA256sum(ip)
+		if prev, err := s.store.Get(ctx, ipKey); err == nil {
+			if chall, err := j.Get(ctx, "challenge:"+string(prev)); err == nil && !chall.Spent &&
+				chall.PolicyRuleHash == rule.Hash() && chall.Method == rule.Challenge.Algorithm &&
+				chall.Difficulty == rule.Challenge.Difficulty && time.Since(chall.IssuedAt) < 25*time.Minute {
+				return &chall, nil
+			}
+		}
+	}
+
 	id, err := uuid.NewV7()
 	if err != nil {
 		return nil, err
@@ -217,9 +235,11 @@ func (s *Server) issueChallenge(ctx context.Context, r *http.Request, lg *slog.L
 		},
 	}
 
-	j := store.JSON[challenge.Challenge]{Underlying: s.store}
 	if err := j.Set(ctx, "challenge:"+idStr, chall, 30*time.Minute); err != nil {
 		return nil, err
+	}
+	if ipKey != "" {
+		_ = s.store.Set(ctx, ipKey, []byte(idStr), 30*time.Minute)
 	}
 
 	lg.InfoContext(ctx, "new challenge issued", "challenge", idStr, "weight", cr.Weight)
