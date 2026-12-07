@@ -1,11 +1,11 @@
-// Package all is a meta-package that imports all store implementations.
+// Package all is a meta-package that imports the store implementations the
+// binary links.
 //
-// This is a HACK to make tests work consistently.
+// uss: only the in-memory store.  The bbolt, S3 and Valkey backends stay in
+// the tree (their own tests import them) but are not linked: the gate keeps
+// its state in memory (data/botPolicies.yaml, store.backend: memory).
 package all
 
 import (
-	_ "github.com/TecharoHQ/anubis/lib/store/bbolt"
 	_ "github.com/TecharoHQ/anubis/lib/store/memory"
-	_ "github.com/TecharoHQ/anubis/lib/store/s3api"
-	_ "github.com/TecharoHQ/anubis/lib/store/valkey"
 )

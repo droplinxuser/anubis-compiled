@@ -15,7 +15,6 @@ import (
 	"github.com/TecharoHQ/anubis/internal"
 	"github.com/TecharoHQ/anubis/lib/config"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-	healthv1 "google.golang.org/grpc/health/grpc_health_v1"
 )
 
 type Server struct {
@@ -51,10 +50,10 @@ func (s *Server) run(ctx context.Context, lg *slog.Logger) error {
 		}
 
 		switch st {
-		case healthv1.HealthCheckResponse_NOT_SERVING:
+		case internal.HealthNotServing:
 			http.Error(w, "NOT OK", http.StatusInternalServerError)
 			return
-		case healthv1.HealthCheckResponse_SERVING:
+		case internal.HealthServing:
 			fmt.Fprintln(w, "OK") //nolint:errcheck
 			return
 		default:

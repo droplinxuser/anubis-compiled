@@ -21,9 +21,12 @@ honeypot:
 openGraph:
   enabled: false
 
-# auth_request treats 200 as "allowed": a DENY must not answer 200.
+# nginx serves the challenge page in place of the requested page (proxying
+# the original URI): 429 tells crawlers and monitors "retry later" instead of
+# indexing the challenge as the page.  The check endpoint answers 401/200
+# for auth_request on its own; DENY is unused but must never be 200.
 status_codes:
-  CHALLENGE: 200
+  CHALLENGE: 429
   DENY: 403
 
 store:

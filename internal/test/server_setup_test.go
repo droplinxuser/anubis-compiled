@@ -18,7 +18,9 @@ func TestIntegrationServerLoadsDefaultPolicy(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { response.Body.Close() })
-	if response.StatusCode != http.StatusOK {
-		t.Fatalf("status = %d", response.StatusCode)
+	// uss: the embedded policy (data/botPolicies.yaml) challenges every
+	// request it is asked about, with status 429.
+	if response.StatusCode != http.StatusTooManyRequests {
+		t.Fatalf("status = %d, want 429 (challenge)", response.StatusCode)
 	}
 }

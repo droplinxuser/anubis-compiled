@@ -14,7 +14,6 @@ import (
 	"github.com/TecharoHQ/anubis/internal/multifile"
 	"github.com/fvbommel/sortorder"
 	"github.com/goreleaser/fileglob"
-	"k8s.io/apimachinery/pkg/util/yaml"
 )
 
 var (
@@ -112,7 +111,7 @@ func (is *ImportStatement) load() error {
 	var imported []BotOrImport
 	var result []BotConfig
 
-	dec := yaml.NewYAMLToJSONDecoder(fin)
+	dec := newYAMLToJSONDecoder(fin)
 	for {
 		var doc []BotOrImport
 		if err := dec.Decode(&doc); err != nil {

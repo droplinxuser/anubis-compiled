@@ -376,6 +376,12 @@ func TestRedirectAllowedDestination(t *testing.T) {
 		s := &Server{opts: Options{RedirectDomains: domains}, logger: slog.Default(), policy: &policy.ParsedConfig{}}
 		for _, base := range []string{"", "https://auth.example"} {
 			for _, target := range []string{"https://allowed.example/safe%2Fpath?q=%2F%2Fevil.com#fragment", "/safe%2Fpath?q=%2F%2Fevil.com#fragment"} {
+				// uss: without REDIRECT_DOMAINS an absolute target must name the
+				// requested host (TestValidateRedirectSameHost); this request's
+				// host is example.com or auth.example.
+				if domains == nil && strings.HasPrefix(target, "https://") {
+					continue
+				}
 				req := httptest.NewRequest(http.MethodGet, base+"/.within.website/?redir="+url.QueryEscape(target), nil)
 				rr := httptest.NewRecorder()
 				s.ServeHTTPNext(rr, req)

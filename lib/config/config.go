@@ -10,8 +10,6 @@ import (
 	"regexp"
 	"strings"
 	"time"
-
-	"k8s.io/apimachinery/pkg/util/yaml"
 )
 
 var (
@@ -401,7 +399,7 @@ func Load(fin io.Reader, fname string) (*Config, error) {
 		Honeypot: new((Honeypot{}).Default()),
 	}
 
-	if err := yaml.NewYAMLToJSONDecoder(fin).Decode(&c); err != nil {
+	if err := newYAMLToJSONDecoder(fin).Decode(&c); err != nil {
 		return nil, fmt.Errorf("can't parse policy config YAML %s: %w", fname, err)
 	}
 

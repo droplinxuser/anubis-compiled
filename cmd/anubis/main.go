@@ -37,7 +37,6 @@ import (
 	"github.com/facebookgo/flagenv"
 	"github.com/google/uuid"
 	_ "github.com/joho/godotenv/autoload"
-	healthv1 "google.golang.org/grpc/health/grpc_health_v1"
 )
 
 var (
@@ -340,7 +339,7 @@ func main() {
 
 // run starts Anubis and blocks until ctx is cancelled or the server stops.
 func run(ctx context.Context) {
-	internal.SetHealth("anubis", healthv1.HealthCheckResponse_NOT_SERVING)
+	internal.SetHealth("anubis", internal.HealthNotServing)
 
 	lg := internal.InitSlog(*slogLevel, os.Stderr)
 	lg.InfoContext(ctx, "starting up Anubis")
@@ -571,7 +570,7 @@ func run(ctx context.Context) {
 		}
 	}()
 
-	internal.SetHealth("anubis", healthv1.HealthCheckResponse_SERVING)
+	internal.SetHealth("anubis", internal.HealthServing)
 
 	if err := srv.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)

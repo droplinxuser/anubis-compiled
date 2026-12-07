@@ -72,9 +72,9 @@ func TestBasePrefixInLinks(t *testing.T) {
 				t.Errorf("honeypot link does not contain base prefix %q\noutput: %s", tt.wantInLink, output)
 			}
 
-			// Check that imprint link includes the base prefix
-			if !strings.Contains(output, `href="`+tt.wantInLink+`imprint`) {
-				t.Errorf("imprint link does not contain base prefix %q\noutput: %s", tt.wantInLink, output)
+			// uss: the page has no footer, so no imprint link.
+			if strings.Contains(output, "imprint") {
+				t.Errorf("unexpected imprint link\noutput: %s", output)
 			}
 		})
 	}

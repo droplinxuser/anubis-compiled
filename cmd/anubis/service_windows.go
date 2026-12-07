@@ -19,7 +19,6 @@ import (
 	"github.com/joho/godotenv"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
-	healthv1 "google.golang.org/grpc/health/grpc_health_v1"
 )
 
 // windowsBootstrapConfig is the Windows-only installer hook. If set, this
@@ -372,7 +371,7 @@ func waitUntilServing(r <-chan svc.ChangeRequest, changes chan<- svc.Status, don
 		case <-done:
 			return false
 		case <-tick.C:
-			if st, ok := internal.GetHealth("anubis"); ok && st == healthv1.HealthCheckResponse_SERVING {
+			if st, ok := internal.GetHealth("anubis"); ok && st == internal.HealthServing {
 				return true
 			}
 
