@@ -1,4 +1,4 @@
-import { Sha256 } from "@aws-crypto/sha256-js";
+import { sha256 } from "@lib/sha256";
 import { WorkerArgs } from "@lib/worker";
 
 const encoder = new TextEncoder();
@@ -17,11 +17,7 @@ const useWebCrypto = (): boolean => {
 const calculateSHA256: (input: string) => Promise<Uint8Array> = useWebCrypto()
   ? async (input: string) =>
     new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(input)))
-  : async (input: string) => {
-    const hash = new Sha256();
-    hash.update(input);
-    return await hash.digest();
-  };
+  : async (input: string) => sha256(encoder.encode(input));
 
 const toHexString = (arr: Uint8Array): string =>
   Array.from(arr)

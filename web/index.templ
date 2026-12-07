@@ -5,7 +5,6 @@ import (
 	"github.com/TecharoHQ/anubis"
 	"github.com/TecharoHQ/anubis/lib/config"
 	"github.com/TecharoHQ/anubis/lib/localization"
-	"github.com/TecharoHQ/anubis/xess"
 	"github.com/google/uuid"
 )
 
@@ -14,13 +13,14 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
 	<html lang={ localizer.GetLang() }>
 		<head>
 			<title>{ title }</title>
-			<link rel="stylesheet" href={ anubis.BasePrefix + xess.URL }/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<meta name="robots" content="noindex,nofollow"/>
 			for key, value := range ogTags {
 				<meta property={ key } content={ value }/>
 			}
 			<style>
+        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1e1e1e; background: #f8f9fa; }
+        a { color: #c0392b; }
         body,
         html {
             height: 100%;
@@ -48,11 +48,11 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
             overflow: hidden;
             margin: 1rem 0 2rem;
             outline-offset: 2px;
-            outline: #b16286 solid 4px;
+            outline: #c0392b solid 4px;
         }
 
         .bar-inner {
-            background-color: #b16286;
+            background-color: #c0392b;
             height: 100%;
             width: 0;
             transition: width 0.25s ease-in;
@@ -70,23 +70,6 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
 			<main>
 				<h1 id="title" class="centered-div">{ title }</h1>
 				@body
-				<footer>
-					<div class="centered-div">
-						<p>
-							{ localizer.T("protected_by") } <a href="https://github.com/TecharoHQ/anubis">Anubis</a> { localizer.T("protected_from") } <a
-	href="https://techaro.lol"
->Techaro</a>. { localizer.T("made_with") }.
-						</p>
-						<p>{ localizer.T("mascot_design") } <a href="https://bsky.app/profile/celphase.bsky.social">{ localizer.T("celphase") }</a>.</p>
-						if impressum != nil {
-							<p>
-								@templ.Raw(impressum.Footer)
-								-- <a href={ templ.SafeURL(anubis.BasePrefix + fmt.Sprintf("%simprint", anubis.APIPrefix)) }>Imprint</a>
-							</p>
-						}
-						<p>{ localizer.T("version_info") } <code>{ anubis.Version }</code>.</p>
-					</div>
-				</footer>
 			</main>
 		</body>
 	</html>
@@ -94,7 +77,6 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
 
 templ errorPage(message, mail, code string, localizer *localization.SimpleLocalizer) {
 	<div class="centered-div">
-		<img id="image" alt="Sad Anubis" style="width:100%;max-width:256px;" src={ anubis.BasePrefix + "/.within.website/x/cmd/anubis/static/img/reject.webp?cacheBuster=" + anubis.Version }/>
 		<p>{ message }.</p>
 		if code != "" {
 			<code><pre>{ code }</pre></code>
@@ -114,12 +96,6 @@ templ errorPage(message, mail, code string, localizer *localization.SimpleLocali
 
 templ StaticHappy(localizer *localization.SimpleLocalizer) {
 	<div class="centered-div">
-		<img
-			style="display:none;"
-			style="width:100%;max-width:256px;"
-			src={ "/.within.website/x/cmd/anubis/static/img/happy.webp?cacheBuster=" +
-    anubis.Version }
-		/>
 		<p>{ localizer.T("static_check_endpoint") }</p>
 	</div>
 }
@@ -147,7 +123,6 @@ templ bench(localizer *localization.SimpleLocalizer) {
 			></tbody>
 		</table>
 		<div class="centered-div">
-			<img id="image" style="width:100%;max-width:256px;" src={ anubis.BasePrefix + "/.within.website/x/cmd/anubis/static/img/pensive.webp?cacheBuster=" + anubis.Version }/>
 			<p id="status" style="max-width:256px">{ localizer.T("loading") }</p>
 			<script async type="module" src={ anubis.BasePrefix + "/.within.website/x/cmd/anubis/static/js/bench.mjs?cacheBuster=" + anubis.Version }></script>
 			<div id="sparkline"></div>

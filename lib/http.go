@@ -62,7 +62,7 @@ var (
 )
 
 // validateRedirect validates the form-decoded target without changing its escaping.
-func (s *Server) validateRedirect(redir string) (*url.URL, error) {
+func (s *Server) validateRedirect(redir, reqHost string) (*url.URL, error) {
 	if strings.HasPrefix(redir, " ") || strings.ContainsAny(redir, "\\") {
 		return nil, ErrInvalidRedirect
 	}
@@ -91,6 +91,11 @@ func (s *Server) validateRedirect(redir string) (*url.URL, error) {
 		return nil, ErrInvalidRedirect
 	}
 	if u.Host != "" && len(s.opts.RedirectDomains) != 0 && !matchRedirectDomain(s.opts.RedirectDomains, u.Host) {
+		return nil, ErrRedirectDomainNotAllowed
+	}
+	// uss: with no REDIRECT_DOMAINS an absolute target must name the host the
+	// visitor asked for, so a crafted link cannot bounce off this site.
+	if u.Host != "" && len(s.opts.RedirectDomains) == 0 && !strings.EqualFold(u.Host, reqHost) {
 		return nil, ErrRedirectDomainNotAllowed
 	}
 	return u, nil
@@ -517,7 +522,7 @@ func (s *Server) ServeHTTPNext(w http.ResponseWriter, r *http.Request) {
 		localizer := localization.GetLocalizer(r)
 
 		redir := r.FormValue("redir")
-		if _, err := s.validateRedirect(redir); err != nil {
+		if _, err := s.validateRedirect(redir, r.Host); err != nil {
 			s.rejectRedirect(w, r, err)
 			return
 		}

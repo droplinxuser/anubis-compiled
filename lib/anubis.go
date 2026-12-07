@@ -43,9 +43,7 @@ import (
 
 	// challenge implementations
 	_ "github.com/TecharoHQ/anubis/lib/challenge/metarefresh"
-	_ "github.com/TecharoHQ/anubis/lib/challenge/preact"
 	_ "github.com/TecharoHQ/anubis/lib/challenge/proofofwork"
-	_ "github.com/TecharoHQ/anubis/lib/challenge/wasm"
 
 	// extension implementations
 	_ "github.com/TecharoHQ/anubis/lib/challenge/extension/css-load"
@@ -622,7 +620,7 @@ func (s *Server) PassChallenge(w http.ResponseWriter, r *http.Request) {
 	localizer := localization.GetLocalizer(r)
 
 	redir := r.FormValue("redir")
-	redirURL, err := s.validateRedirect(redir)
+	redirURL, err := s.validateRedirect(redir, r.Host)
 	if err == nil && (redir == "" || (redirURL.Scheme == "" && !strings.HasPrefix(redir, "/"))) {
 		err = ErrInvalidRedirect
 	}

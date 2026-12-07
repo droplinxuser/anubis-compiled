@@ -110,7 +110,6 @@ interface OhNoesParams {
   ];
 
   const status: HTMLParagraphElement = g("status") as HTMLParagraphElement;
-  const image: HTMLImageElement = g("image") as HTMLImageElement;
   const title: HTMLHeadingElement = g("title") as HTMLHeadingElement;
   const progress: HTMLDivElement = g("progress") as HTMLDivElement;
 
@@ -130,7 +129,6 @@ interface OhNoesParams {
   const ohNoes = ({ titleMsg, statusMsg, imageSrc }: OhNoesParams) => {
     title.innerHTML = titleMsg;
     status.innerHTML = statusMsg;
-    image.src = imageSrc;
     progress.style.display = "none";
   };
 

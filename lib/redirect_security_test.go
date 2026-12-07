@@ -333,7 +333,7 @@ func TestValidateRedirect(t *testing.T) {
 		{"/%zz", ErrInvalidRedirect},
 	} {
 		t.Run(tt.target, func(t *testing.T) {
-			_, err := s.validateRedirect(tt.target)
+			_, err := s.validateRedirect(tt.target, "allowed.example")
 			if !errors.Is(err, tt.want) {
 				t.Fatalf("validateRedirect(%q) = %v, want %v", tt.target, err, tt.want)
 			}
@@ -384,5 +384,27 @@ func TestRedirectAllowedDestination(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// uss: with no REDIRECT_DOMAINS an absolute redirect must stay on the
+// requested host; relative targets are unchanged.
+func TestValidateRedirectSameHost(t *testing.T) {
+	s := &Server{opts: Options{}}
+	for _, tt := range []struct {
+		target, host string
+		want         error
+	}{
+		{"/threads/x.1/", "site-a.example", nil},
+		{"https://site-a.example/threads/x.1/", "site-a.example", nil},
+		{"https://SITE-A.example/", "site-a.example", nil},
+		{"https://evil.example/", "site-a.example", ErrRedirectDomainNotAllowed},
+		{"https://site-a.example.evil.example/", "site-a.example", ErrRedirectDomainNotAllowed},
+	} {
+		t.Run(tt.target, func(t *testing.T) {
+			if _, err := s.validateRedirect(tt.target, tt.host); !errors.Is(err, tt.want) {
+				t.Fatalf("validateRedirect(%q, %q) = %v, want %v", tt.target, tt.host, err, tt.want)
+			}
+		})
 	}
 }
