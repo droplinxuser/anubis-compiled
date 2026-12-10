@@ -24,12 +24,12 @@ func TestExplanationHTML(t *testing.T) {
 		{
 			name: "wikipedia link",
 			in:   `called <a href="https://en.wikipedia.org/wiki/Proof_of_work">Proof of Work</a>.`,
-			want: `called <a href="https://en.wikipedia.org/wiki/Proof_of_work">Proof of Work</a>.`,
+			want: `called Proof of Work.`,
 		},
 		{
 			name: "localized wikipedia link",
 			in:   `<a href="https://de.wikipedia.org/wiki/Proof_of_Work">Proof of Work</a>`,
-			want: `<a href="https://de.wikipedia.org/wiki/Proof_of_Work">Proof of Work</a>`,
+			want: `Proof of Work`,
 		},
 		{
 			name: "script tag",
@@ -49,7 +49,7 @@ func TestExplanationHTML(t *testing.T) {
 		{
 			name: "markup inside link text",
 			in:   `<a href="https://en.wikipedia.org/wiki/X"><img src=x onerror=alert(1)></a>`,
-			want: `<a href="https://en.wikipedia.org/wiki/X">&lt;img src=x onerror=alert(1)&gt;</a>`,
+			want: `&lt;img src=x onerror=alert(1)&gt;`,
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -60,9 +60,10 @@ func TestExplanationHTML(t *testing.T) {
 	}
 }
 
-// TestExplanationRendersLink makes sure no shipped translation of
-// simplified_explanation renders its Proof of Work link as escaped text.
-func TestExplanationRendersLink(t *testing.T) {
+// TestExplanationHasNoLink makes sure no shipped translation of
+// simplified_explanation renders a link or escaped anchor markup (uss: the
+// challenge page links nowhere).
+func TestExplanationHasNoLink(t *testing.T) {
 	files, err := filepath.Glob("../../localization/locales/*.json")
 	if err != nil {
 		t.Fatal(err)
@@ -75,14 +76,9 @@ func TestExplanationRendersLink(t *testing.T) {
 		}
 
 		t.Run(lang, func(t *testing.T) {
-			data, err := os.ReadFile(fname)
-			if err != nil {
+			if _, err := os.ReadFile(fname); err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(data), "wikipedia.org") {
-				t.Skip("translation has no link")
-			}
-
 			req := httptest.NewRequest("GET", "/", nil)
 			req.Header.Set("Accept-Language", lang)
 
@@ -95,8 +91,11 @@ func TestExplanationRendersLink(t *testing.T) {
 			if strings.Contains(out, "&lt;a") || strings.Contains(out, "&lt;/a") {
 				t.Errorf("rendered explanation contains escaped anchor markup: %s", out)
 			}
-			if !strings.Contains(out, `<a href="https://`) {
-				t.Errorf("rendered explanation has no link: %s", out)
+			if strings.Contains(out, "<a ") {
+				t.Errorf("rendered explanation contains a link: %s", out)
+			}
+			if strings.Contains(out, "Anubis") {
+				t.Errorf("rendered explanation names Anubis: %s", out)
 			}
 		})
 	}

@@ -217,20 +217,10 @@ interface OhNoesParams {
         "progress",
       ) as HTMLDivElement;
 
-      // Style progress bar as a continue button
+      // Style progress bar as a continue button (uss: colours and shape
+      // come from the page stylesheet, #progress.continue).
+      container.classList.add("continue");
       container.style.display = "flex";
-      container.style.alignItems = "center";
-      container.style.justifyContent = "center";
-      container.style.height = "2rem";
-      container.style.borderRadius = "1rem";
-      container.style.cursor = "pointer";
-      container.style.background = "#b16286";
-      container.style.color = "white";
-      container.style.fontWeight = "bold";
-      container.style.outline = "4px solid #b16286";
-      container.style.outlineOffset = "2px";
-      container.style.width = "min(20rem, 90%)";
-      container.style.margin = "1rem auto 2rem";
       container.innerHTML = t("finished_reading");
 
       function onDetailsExpand() {
