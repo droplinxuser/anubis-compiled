@@ -80,8 +80,8 @@ func TestPassChallengeMissingVerificationCookie(t *testing.T) {
 			name: "repeated misses end in an error",
 			steps: []step{
 				{wantStatus: http.StatusFound},
-				{wantStatus: http.StatusInternalServerError},
-				{wantStatus: http.StatusInternalServerError},
+				{wantStatus: http.StatusBadRequest},
+				{wantStatus: http.StatusBadRequest},
 			},
 		},
 		{
@@ -89,20 +89,20 @@ func TestPassChallengeMissingVerificationCookie(t *testing.T) {
 			steps: []step{
 				{wantStatus: http.StatusFound},
 				{userAgent: "Mozilla/5.0 other", wantStatus: http.StatusFound},
-				{wantStatus: http.StatusInternalServerError},
+				{wantStatus: http.StatusBadRequest},
 			},
 		},
 		{
 			name: "unknown challenge is not retried",
 			steps: []step{
-				{id: "not-a-challenge", wantStatus: http.StatusInternalServerError},
+				{id: "not-a-challenge", wantStatus: http.StatusBadRequest},
 			},
 		},
 		{
 			name: "spent challenge is not retried",
 			steps: []step{
 				{withCookie: true, wantStatus: http.StatusFound, wantAuth: true},
-				{reuse: true, wantStatus: http.StatusInternalServerError},
+				{reuse: true, wantStatus: http.StatusBadRequest},
 			},
 		},
 	} {

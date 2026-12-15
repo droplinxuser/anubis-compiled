@@ -664,7 +664,8 @@ func (s *Server) PassChallenge(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		lg.WarnContext(r.Context(), "user has cookies disabled, this is not an anubis bug")
-		s.respondWithError(w, r, localizer.T("cookies_disabled"), "")
+		// uss: the client's doing, not a server fault (was 500).
+		s.respondWithStatus(w, r, localizer.T("cookies_disabled"), "", http.StatusBadRequest)
 		return
 	}
 
@@ -684,16 +685,33 @@ func (s *Server) PassChallenge(w http.ResponseWriter, r *http.Request) {
 	lock.Lock()
 	defer lock.Unlock()
 
+	// uss: a challenge that is already spent, expired or unknown sends the
+	// browser back to the page instead of an error.  One live challenge per
+	// address (issueChallenge) means every tab a new visitor opens at once
+	// solves the same challenge: the first answer sets the pass cookie and
+	// spends it, and every later tab used to get "double_spend" (500).  Now a
+	// later tab reloads its page, which passes with the cookie the first tab
+	// set, or gets a fresh challenge when there is none.  Likewise after a
+	// restart of Anubis (memory store) or past the 30-minute lifetime.  The
+	// redirect grants nothing: the page is gated again.
 	chall, err := s.getChallenge(r)
 	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			lg.DebugContext(r.Context(), "challenge expired or unknown, reloading the page")
+			s.ClearCookie(w, CookieOpts{Name: anubis.TestCookieName, Host: r.Host})
+			w.Header().Set("Cache-Control", "no-store")
+			http.Redirect(w, r, redir, http.StatusFound)
+			return
+		}
 		lg.ErrorContext(r.Context(), "getChallenge failed", "err", err)
 		s.respondWithError(w, r, fmt.Sprintf("%s: %s", localizer.T("internal_server_error"), "getChallenge failed"), makeCode(err))
 		return
 	}
 
 	if chall.Spent {
-		lg.ErrorContext(r.Context(), "double spend prevented", "reason", "double_spend")
-		s.respondWithError(w, r, fmt.Sprintf("%s: %s", localizer.T("internal_server_error"), "double_spend"), "")
+		lg.DebugContext(r.Context(), "challenge already spent, reloading the page", "reason", "double_spend")
+		w.Header().Set("Cache-Control", "no-store")
+		http.Redirect(w, r, redir, http.StatusFound)
 		return
 	}
 
@@ -730,7 +748,7 @@ func (s *Server) PassChallenge(w http.ResponseWriter, r *http.Request) {
 				return
 			case errors.Is(err, challenge.ErrInvalidFormat), errors.Is(err, challenge.ErrMissingField):
 				lg.ErrorContext(r.Context(), "invalid challenge format", "err", err)
-				s.respondWithError(w, r, cerr.PublicReason, makeCode(err))
+				s.respondWithStatus(w, r, cerr.PublicReason, makeCode(err), http.StatusBadRequest)
 				return
 			}
 		}
