@@ -20,24 +20,27 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
 			}
 			<style>
         :root {
-            --accent: #c0392b;
-            --accent-2: #e74c3c;
-            --accent-soft: #f6dcd8;
-            --ink: #1e1e1e;
-            --muted: #4a5568;
-            --bg: #f8f9fa;
+            --accent: #1877f2;
+            --accent-2: #4599ff;
+            --accent-soft: #e7f3ff;
+            --ink: #1c1e21;
+            --muted: #65676b;
+            --bg: #f0f2f5;
             --card: #ffffff;
-            --line: #e6e8eb;
+            --line: #dadde1;
+            --link: #166fe5;
             color-scheme: light dark;
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --accent-soft: #4a2420;
-                --ink: #f8f9fa;
-                --muted: #b4bcc8;
-                --bg: #161616;
-                --card: #222222;
-                --line: #34363a;
+                --accent: #2d88ff;
+                --accent-soft: #263951;
+                --ink: #e4e6eb;
+                --muted: #b0b3b8;
+                --bg: #18191a;
+                --card: #242526;
+                --line: #3e4042;
+                --link: #4599ff;
             }
         }
         *, *::before, *::after { box-sizing: border-box; }
@@ -47,7 +50,7 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
             align-items: center;
             justify-content: center;
             padding: 1.5rem;
-            font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, system-ui, sans-serif;
             color: var(--ink);
             background:
                 radial-gradient(60rem 30rem at 50% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
@@ -72,7 +75,7 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
             height: 4px;
             background: linear-gradient(90deg, var(--accent), var(--accent-2));
         }
-        a { color: var(--accent); text-underline-offset: 2px; }
+        a { color: var(--link); text-underline-offset: 2px; }
         .centered-div { text-align: center; }
         h1 {
             margin: 0 0 .25rem;
@@ -88,7 +91,7 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
             height: 3.25rem;
             margin: 0 auto 1.25rem;
             border-radius: 1rem;
-            background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c0392b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E") center / 1.6rem no-repeat;
+            background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231877f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E") center / 1.6rem no-repeat;
         }
         p { margin: .5rem 0; }
         #status {
@@ -122,11 +125,11 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
             cursor: pointer;
             color: #fff;
             font-weight: 600;
-            background: var(--accent);
+            background: #166fe5;
             box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);
             transition: background .15s ease;
         }
-        #progress.continue:hover { background: #a93226; }
+        #progress.continue:hover { background: #1464d2; }
         details {
             margin-top: 1.75rem;
             padding-top: 1.25rem;
