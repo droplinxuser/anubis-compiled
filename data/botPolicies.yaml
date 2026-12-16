@@ -1,12 +1,12 @@
 # Built-in policy of the ubuntu-setup-script build (branch uss).
 #
 # nginx asks Anubis (auth_request, subrequest mode) only for an uncached PHP
-# request that went over the per-address page limit; verified search-engine
+# request without a pass it already verified; verified search-engine
 # crawlers, static files, WebSockets and cache hits never reach it.  So
 # every request seen here gets the proof-of-work challenge unless it carries
 # a valid pass cookie, which the check endpoint answers with 200.
 bots:
-  - name: over-page-limit
+  - name: no-valid-pass
     path_regex: .*
     action: CHALLENGE
     challenge:

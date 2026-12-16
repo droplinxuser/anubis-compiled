@@ -18,5 +18,8 @@ TecharoHQ/anubis at the commit this branch starts from.
   (`web/js/lib/sha256.ts`).
 * **Cookies:** `uss_pass-auth` (7 days, HttpOnly, Secure, SameSite=Lax, bound
   to the client address), no dynamic suffix.
+  An IPv6 client gets `uss_pass-auth6` instead when nginx sends
+  `X-Pass-Family: 6`, so a dual-stack browser keeps a pass for each of its
+  two addresses.
 * **Redirects:** with no `REDIRECT_DOMAINS` an absolute target must name the
   requested host.
