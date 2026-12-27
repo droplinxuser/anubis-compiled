@@ -19,159 +19,38 @@ templ base(title string, body templ.Component, impressum *config.Impressum, hone
 				<meta property={ key } content={ value }/>
 			}
 			<style>
-        :root {
-            --accent: #1877f2;
-            --accent-2: #4599ff;
-            --accent-soft: #e7f3ff;
-            --ink: #1c1e21;
-            --muted: #65676b;
-            --bg: #f0f2f5;
-            --card: #ffffff;
-            --line: #dadde1;
-            --link: #166fe5;
-            color-scheme: light dark;
-        }
+        /* The palette and shapes of the server's error pages (setup.sh, tools/nginx-build.sh). */
+        :root { color-scheme: light dark; --b: #ced4d9; --c: #f3f5f7; --f: #212b36; --m: #37424e; --a: #3b5272; --p: #3b5272; --h: #c3c9d0; --e: #0000000d; }
         @media (prefers-color-scheme: dark) {
-            :root {
-                --accent: #2d88ff;
-                --accent-soft: #263951;
-                --ink: #e4e6eb;
-                --muted: #b0b3b8;
-                --bg: #18191a;
-                --card: #242526;
-                --line: #3e4042;
-                --link: #4599ff;
-            }
+            :root { --b: #181a1b; --c: #222426; --f: #c6cbd2; --m: #b3b7bd; --a: #8fb0dc; --p: #3c659a; --h: #36383a; --e: #ffffff0f; }
         }
         *, *::before, *::after { box-sizing: border-box; }
-        html, body { height: 100%; margin: 0; }
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-            font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, system-ui, sans-serif;
-            color: var(--ink);
-            background:
-                radial-gradient(60rem 30rem at 50% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
-                var(--bg);
-            -webkit-font-smoothing: antialiased;
-        }
-        main {
-            position: relative;
-            width: 100%;
-            max-width: 30rem;
-            padding: 2.75rem 2rem 2rem;
-            overflow: hidden;
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 1.25rem;
-            box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 16px 40px -12px rgb(16 24 40 / 18%);
-        }
-        main::before {
-            content: "";
-            position: absolute;
-            inset: 0 0 auto;
-            height: 4px;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-        }
-        a { color: var(--link); text-underline-offset: 2px; }
+        body { display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; background: var(--b); color: var(--f); font: 16px/1.5 system-ui, sans-serif; }
+        main { width: 100%; min-width: 0; max-width: 440px; padding: 32px 24px; background: var(--c); border-radius: 12px; box-shadow: 0 0 0 1px var(--e); overflow-wrap: anywhere; }
         .centered-div { text-align: center; }
-        h1 {
-            margin: 0 0 .25rem;
-            font-size: 1.5rem;
-            line-height: 1.3;
-            font-weight: 700;
-            letter-spacing: -.015em;
-        }
+        h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
         main:has(#progress) h1::before {
-            content: "";
-            display: block;
-            width: 3.25rem;
-            height: 3.25rem;
-            margin: 0 auto 1.25rem;
-            border-radius: 1rem;
-            background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231877f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E") center / 1.6rem no-repeat;
+            content: ""; display: block; width: 48px; height: 48px; margin: 0 auto 16px; background: var(--a);
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
         }
-        p { margin: .5rem 0; }
-        #status {
-            margin: .25rem 0 0;
-            color: var(--muted);
-            font-variant-numeric: tabular-nums;
-        }
-        #progress {
-            display: none;
-            width: min(18rem, 100%);
-            height: .5rem;
-            margin: 1.25rem auto .5rem;
-            overflow: hidden;
-            border-radius: 999px;
-            background: var(--accent-soft);
-        }
-        .bar-inner {
-            width: 0;
-            height: 100%;
-            border-radius: inherit;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            transition: width .25s ease-out;
-        }
-        #progress.continue {
-            align-items: center;
-            justify-content: center;
-            height: 2.75rem;
-            margin: 1.25rem auto .5rem;
-            padding: 0 1.25rem;
-            border-radius: .75rem;
-            cursor: pointer;
-            color: #fff;
-            font-weight: 600;
-            background: #166fe5;
-            box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);
-            transition: background .15s ease;
-        }
-        #progress.continue:hover { background: #1464d2; }
-        details {
-            margin-top: 1.75rem;
-            padding-top: 1.25rem;
-            border-top: 1px solid var(--line);
-            font-size: .875rem;
-            color: var(--muted);
-        }
-        summary {
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-            padding: .35rem .8rem;
-            border-radius: 999px;
-            cursor: pointer;
-            list-style: none;
-            font-weight: 600;
-            color: var(--ink);
-            background: color-mix(in srgb, var(--muted) 10%, transparent);
-            transition: background .15s ease;
-        }
+        p { margin: 8px 0 0; color: var(--m); }
+        a { color: var(--a); text-underline-offset: 2px; }
+        #status { font-variant-numeric: tabular-nums; }
+        #progress { display: none; width: 100%; max-width: 288px; height: 8px; margin: 24px auto 0; overflow: hidden; border-radius: 4px; background: var(--h); }
+        .bar-inner { width: 0; height: 100%; border-radius: inherit; background: var(--a); transition: width .25s ease-out; }
+        #progress.continue, summary, p > a:only-child { width: fit-content; height: auto; padding: 8px 12px; border-radius: 8px; background: var(--h); color: var(--f); font: 600 14px/20px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+        #progress.continue, p > a:only-child { background: var(--p); color: #eff2f5; }
+        p > a:only-child { display: inline-block; margin-top: 16px; }
+        #progress.continue:hover, summary:hover, p > a:only-child:hover { filter: brightness(.95); }
+        #progress.continue:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+        details { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--h); font-size: 14px; }
+        summary { display: inline-flex; gap: 6px; list-style: none; }
         summary::-webkit-details-marker { display: none; }
-        summary::after { content: "\203A"; font-size: 1.1em; line-height: 1; transition: transform .15s ease; }
+        summary::after { content: "\203A"; transition: transform .15s ease; }
         details[open] summary::after { transform: rotate(90deg); }
-        summary:hover { background: color-mix(in srgb, var(--muted) 18%, transparent); }
-        summary:focus-visible, #progress.continue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        details p { text-align: left; margin: .75rem 0 0; }
-        code pre {
-            max-width: 100%;
-            overflow-x: auto;
-            padding: .75rem 1rem;
-            text-align: left;
-            border-radius: .5rem;
-            background: color-mix(in srgb, var(--muted) 10%, transparent);
-        }
-        @media (max-width: 30rem) {
-            body { padding: 1rem; }
-            main { padding: 2.25rem 1.25rem 1.5rem; border-radius: 1rem; }
-            h1 { font-size: 1.3rem; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { transition: none !important; }
-        }
+        details p { text-align: start; }
+        code pre { margin: 16px 0 0; padding: 12px; overflow-x: auto; text-align: start; border-radius: 8px; background: var(--b); font-size: 14px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
     	</style>
 			@templ.JSONScript("anubis_version", anubis.Version)
 			@templ.JSONScript("anubis_challenge", challenge)

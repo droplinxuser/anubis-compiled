@@ -99,7 +99,7 @@ func base(title string, body templ.Component, impressum *config.Impressum, honey
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<style>\n        :root {\n            --accent: #1877f2;\n            --accent-2: #4599ff;\n            --accent-soft: #e7f3ff;\n            --ink: #1c1e21;\n            --muted: #65676b;\n            --bg: #f0f2f5;\n            --card: #ffffff;\n            --line: #dadde1;\n            --link: #166fe5;\n            color-scheme: light dark;\n        }\n        @media (prefers-color-scheme: dark) {\n            :root {\n                --accent: #2d88ff;\n                --accent-soft: #263951;\n                --ink: #e4e6eb;\n                --muted: #b0b3b8;\n                --bg: #18191a;\n                --card: #242526;\n                --line: #3e4042;\n                --link: #4599ff;\n            }\n        }\n        *, *::before, *::after { box-sizing: border-box; }\n        html, body { height: 100%; margin: 0; }\n        body {\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            padding: 1.5rem;\n            font: 16px/1.6 -apple-system, \"Segoe UI\", Helvetica, Arial, system-ui, sans-serif;\n            color: var(--ink);\n            background:\n                radial-gradient(60rem 30rem at 50% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),\n                var(--bg);\n            -webkit-font-smoothing: antialiased;\n        }\n        main {\n            position: relative;\n            width: 100%;\n            max-width: 30rem;\n            padding: 2.75rem 2rem 2rem;\n            overflow: hidden;\n            background: var(--card);\n            border: 1px solid var(--line);\n            border-radius: 1.25rem;\n            box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 16px 40px -12px rgb(16 24 40 / 18%);\n        }\n        main::before {\n            content: \"\";\n            position: absolute;\n            inset: 0 0 auto;\n            height: 4px;\n            background: linear-gradient(90deg, var(--accent), var(--accent-2));\n        }\n        a { color: var(--link); text-underline-offset: 2px; }\n        .centered-div { text-align: center; }\n        h1 {\n            margin: 0 0 .25rem;\n            font-size: 1.5rem;\n            line-height: 1.3;\n            font-weight: 700;\n            letter-spacing: -.015em;\n        }\n        main:has(#progress) h1::before {\n            content: \"\";\n            display: block;\n            width: 3.25rem;\n            height: 3.25rem;\n            margin: 0 auto 1.25rem;\n            border-radius: 1rem;\n            background: var(--accent-soft) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231877f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E\") center / 1.6rem no-repeat;\n        }\n        p { margin: .5rem 0; }\n        #status {\n            margin: .25rem 0 0;\n            color: var(--muted);\n            font-variant-numeric: tabular-nums;\n        }\n        #progress {\n            display: none;\n            width: min(18rem, 100%);\n            height: .5rem;\n            margin: 1.25rem auto .5rem;\n            overflow: hidden;\n            border-radius: 999px;\n            background: var(--accent-soft);\n        }\n        .bar-inner {\n            width: 0;\n            height: 100%;\n            border-radius: inherit;\n            background: linear-gradient(90deg, var(--accent), var(--accent-2));\n            transition: width .25s ease-out;\n        }\n        #progress.continue {\n            align-items: center;\n            justify-content: center;\n            height: 2.75rem;\n            margin: 1.25rem auto .5rem;\n            padding: 0 1.25rem;\n            border-radius: .75rem;\n            cursor: pointer;\n            color: #fff;\n            font-weight: 600;\n            background: #166fe5;\n            box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);\n            transition: background .15s ease;\n        }\n        #progress.continue:hover { background: #1464d2; }\n        details {\n            margin-top: 1.75rem;\n            padding-top: 1.25rem;\n            border-top: 1px solid var(--line);\n            font-size: .875rem;\n            color: var(--muted);\n        }\n        summary {\n            display: inline-flex;\n            align-items: center;\n            gap: .4rem;\n            padding: .35rem .8rem;\n            border-radius: 999px;\n            cursor: pointer;\n            list-style: none;\n            font-weight: 600;\n            color: var(--ink);\n            background: color-mix(in srgb, var(--muted) 10%, transparent);\n            transition: background .15s ease;\n        }\n        summary::-webkit-details-marker { display: none; }\n        summary::after { content: \"\\203A\"; font-size: 1.1em; line-height: 1; transition: transform .15s ease; }\n        details[open] summary::after { transform: rotate(90deg); }\n        summary:hover { background: color-mix(in srgb, var(--muted) 18%, transparent); }\n        summary:focus-visible, #progress.continue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n        details p { text-align: left; margin: .75rem 0 0; }\n        code pre {\n            max-width: 100%;\n            overflow-x: auto;\n            padding: .75rem 1rem;\n            text-align: left;\n            border-radius: .5rem;\n            background: color-mix(in srgb, var(--muted) 10%, transparent);\n        }\n        @media (max-width: 30rem) {\n            body { padding: 1rem; }\n            main { padding: 2.25rem 1.25rem 1.5rem; border-radius: 1rem; }\n            h1 { font-size: 1.3rem; }\n        }\n        @media (prefers-reduced-motion: reduce) {\n            *, *::before, *::after { transition: none !important; }\n        }\n    \t</style>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<style>\n        /* The palette and shapes of the server's error pages (setup.sh, tools/nginx-build.sh). */\n        :root { color-scheme: light dark; --b: #ced4d9; --c: #f3f5f7; --f: #212b36; --m: #37424e; --a: #3b5272; --p: #3b5272; --h: #c3c9d0; --e: #0000000d; }\n        @media (prefers-color-scheme: dark) {\n            :root { --b: #181a1b; --c: #222426; --f: #c6cbd2; --m: #b3b7bd; --a: #8fb0dc; --p: #3c659a; --h: #36383a; --e: #ffffff0f; }\n        }\n        *, *::before, *::after { box-sizing: border-box; }\n        body { display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; background: var(--b); color: var(--f); font: 16px/1.5 system-ui, sans-serif; }\n        main { width: 100%; min-width: 0; max-width: 440px; padding: 32px 24px; background: var(--c); border-radius: 12px; box-shadow: 0 0 0 1px var(--e); overflow-wrap: anywhere; }\n        .centered-div { text-align: center; }\n        h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }\n        main:has(#progress) h1::before {\n            content: \"\"; display: block; width: 48px; height: 48px; margin: 0 auto 16px; background: var(--a);\n            mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E\") center / contain no-repeat;\n        }\n        p { margin: 8px 0 0; color: var(--m); }\n        a { color: var(--a); text-underline-offset: 2px; }\n        #status { font-variant-numeric: tabular-nums; }\n        #progress { display: none; width: 100%; max-width: 288px; height: 8px; margin: 24px auto 0; overflow: hidden; border-radius: 4px; background: var(--h); }\n        .bar-inner { width: 0; height: 100%; border-radius: inherit; background: var(--a); transition: width .25s ease-out; }\n        #progress.continue, summary, p > a:only-child { width: fit-content; height: auto; padding: 8px 12px; border-radius: 8px; background: var(--h); color: var(--f); font: 600 14px/20px system-ui, sans-serif; text-decoration: none; cursor: pointer; }\n        #progress.continue, p > a:only-child { background: var(--p); color: #eff2f5; }\n        p > a:only-child { display: inline-block; margin-top: 16px; }\n        #progress.continue:hover, summary:hover, p > a:only-child:hover { filter: brightness(.95); }\n        #progress.continue:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }\n        details { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--h); font-size: 14px; }\n        summary { display: inline-flex; gap: 6px; list-style: none; }\n        summary::-webkit-details-marker { display: none; }\n        summary::after { content: \"\\203A\"; transition: transform .15s ease; }\n        details[open] summary::after { transform: rotate(90deg); }\n        details p { text-align: start; }\n        code pre { margin: 16px 0 0; padding: 12px; overflow-x: auto; text-align: start; border-radius: 8px; background: var(--b); font-size: 14px; }\n        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }\n    \t</style>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -136,7 +136,7 @@ func base(title string, body templ.Component, impressum *config.Impressum, honey
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 186, Col: 47}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 65, Col: 47}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 		if templ_7745c5c3_Err != nil {
@@ -186,7 +186,7 @@ func errorPage(message, mail, code string, localizer *localization.SimpleLocaliz
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(message)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 195, Col: 14}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 74, Col: 14}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -204,7 +204,7 @@ func errorPage(message, mail, code string, localizer *localization.SimpleLocaliz
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(code)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 197, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 76, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
@@ -223,7 +223,7 @@ func errorPage(message, mail, code string, localizer *localization.SimpleLocaliz
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("go_home"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 201, Col: 40}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 80, Col: 40}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -236,7 +236,7 @@ func errorPage(message, mail, code string, localizer *localization.SimpleLocaliz
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("contact_webmaster"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 201, Col: 81}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 80, Col: 81}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -249,7 +249,7 @@ func errorPage(message, mail, code string, localizer *localization.SimpleLocaliz
 			var templ_7745c5c3_Var12 templ.SafeURL
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinURLErrs("mailto:" + templ.SafeURL(mail))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 202, Col: 45}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 81, Col: 45}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -262,7 +262,7 @@ func errorPage(message, mail, code string, localizer *localization.SimpleLocaliz
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(mail)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 203, Col: 11}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 82, Col: 11}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -280,7 +280,7 @@ func errorPage(message, mail, code string, localizer *localization.SimpleLocaliz
 			var templ_7745c5c3_Var14 string
 			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("go_home"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 207, Col: 42}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 86, Col: 42}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 			if templ_7745c5c3_Err != nil {
@@ -327,7 +327,7 @@ func StaticHappy(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var16 string
 		templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("static_check_endpoint"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 214, Col: 43}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 93, Col: 43}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 		if templ_7745c5c3_Err != nil {
@@ -369,7 +369,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var18 string
 		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("time"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 225, Col: 51}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 104, Col: 51}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 		if templ_7745c5c3_Err != nil {
@@ -382,7 +382,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var19 string
 		templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("iters"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 226, Col: 50}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 105, Col: 50}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 		if templ_7745c5c3_Err != nil {
@@ -395,7 +395,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var20 string
 		templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("time_a"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 229, Col: 53}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 108, Col: 53}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 		if templ_7745c5c3_Err != nil {
@@ -408,7 +408,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var21 string
 		templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("iters_a"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 230, Col: 52}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 109, Col: 52}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 		if templ_7745c5c3_Err != nil {
@@ -421,7 +421,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var22 string
 		templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("time_b"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 231, Col: 53}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 110, Col: 53}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 		if templ_7745c5c3_Err != nil {
@@ -434,7 +434,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var23 string
 		templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("iters_b"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 232, Col: 52}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 111, Col: 52}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 		if templ_7745c5c3_Err != nil {
@@ -447,7 +447,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var24 string
 		templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("loading"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 241, Col: 66}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 120, Col: 66}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 		if templ_7745c5c3_Err != nil {
@@ -460,7 +460,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var25 string
 		templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.ResolveAttributeValue(anubis.BasePrefix + "/.within.website/x/cmd/anubis/static/js/bench.mjs?cacheBuster=" + anubis.Version)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 242, Col: 138}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 121, Col: 138}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var25)
 		if templ_7745c5c3_Err != nil {
@@ -473,7 +473,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var26 string
 		templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("benchmark_requires_js"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 245, Col: 45}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 124, Col: 45}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 		if templ_7745c5c3_Err != nil {
@@ -486,7 +486,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var27 string
 		templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("difficulty"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 251, Col: 88}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 130, Col: 88}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 		if templ_7745c5c3_Err != nil {
@@ -499,7 +499,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var28 string
 		templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("algorithm"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 255, Col: 87}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 134, Col: 87}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 		if templ_7745c5c3_Err != nil {
@@ -512,7 +512,7 @@ func bench(localizer *localization.SimpleLocalizer) templ.Component {
 		var templ_7745c5c3_Var29 string
 		templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(localizer.T("compare"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 259, Col: 83}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/index.templ`, Line: 138, Col: 83}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 		if templ_7745c5c3_Err != nil {

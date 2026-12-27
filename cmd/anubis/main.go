@@ -37,6 +37,7 @@ import (
 	"github.com/facebookgo/flagenv"
 	"github.com/google/uuid"
 	_ "github.com/joho/godotenv/autoload"
+	"github.com/prometheus/client_golang/prometheus"
 )
 
 var (
@@ -61,6 +62,8 @@ var (
 	ed25519PrivateKeyHexFile = flag.String("ed25519-private-key-hex-file", "/etc/anubis/ed25519.key", "file name containing value for ed25519-private-key-hex")
 	metricsBind              = flag.String("metrics-bind", "", "network address to bind metrics to")
 	metricsBindNetwork       = flag.String("metrics-bind-network", "tcp", "network family for the metrics server to bind to")
+	metricsStateFile         = flag.String("metrics-state-file", "", "file that keeps the metrics totals across restarts (empty: they start at zero each time)")
+	metricsUnits             = flag.String("metrics-units", "", "systemd units to report the start time of, with the host's boot time (space separated, wildcards allowed)")
 	socketMode               = flag.String("socket-mode", "0770", "socket mode (permissions) for unix domain sockets.")
 	robotsTxt                = flag.Bool("serve-robots-txt", false, "serve a robots.txt file that disallows all robots")
 	policyFname              = flag.String("policy-fname", "", "full path to anubis policy document (defaults to a sensible built-in policy)")
@@ -373,12 +376,31 @@ func run(ctx context.Context) {
 	lg.DebugContext(ctx, "swapped to new logger")
 	slog.SetDefault(lg)
 
+	var metricsState *metrics.State
+	if *metricsStateFile != "" {
+		metricsState, err = metrics.OpenState(*metricsStateFile, prometheus.DefaultGatherer, lg)
+		if err != nil {
+			lg.ErrorContext(ctx, "metrics totals are not kept across restarts", "err", err)
+		} else {
+			go metricsState.Run(ctx, metrics.SaveInterval)
+		}
+	}
+
+	if *metricsUnits != "" {
+		if up, err := metrics.NewUptime(*metricsUnits); err != nil {
+			lg.ErrorContext(ctx, "can't report uptimes", "err", err)
+		} else {
+			prometheus.MustRegister(up)
+		}
+	}
+
 	if *metricsBind != "" || policy.Metrics != nil {
 		wg.Add(1)
 
 		ms := &metrics.Server{
 			Config: policy.Metrics,
 			Log:    lg,
+			State:  metricsState,
 		}
 
 		if policy.Metrics == nil {
@@ -578,6 +600,12 @@ func run(ctx context.Context) {
 		log.Fatal(err)
 	}
 	wg.Wait()
+
+	if metricsState != nil {
+		if err := metricsState.Save(); err != nil {
+			lg.Error("can't save metrics", "path", *metricsStateFile, "err", err)
+		}
+	}
 }
 
 func extractEmbedFS(fsys embed.FS, root string, destDir string) error {

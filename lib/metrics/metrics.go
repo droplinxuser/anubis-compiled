@@ -14,12 +14,15 @@ import (
 
 	"github.com/TecharoHQ/anubis/internal"
 	"github.com/TecharoHQ/anubis/lib/config"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 type Server struct {
 	Config *config.Metrics
 	Log    *slog.Logger
+	// State, if set, adds the totals of earlier runs to /metrics.
+	State *State
 }
 
 func (s *Server) Run(ctx context.Context, done func()) {
@@ -42,7 +45,11 @@ func (s *Server) run(ctx context.Context, lg *slog.Logger) error {
 		mux.HandleFunc("GET /debug/pprof/trace", pprof.Trace)
 	}
 
-	mux.Handle("/metrics", promhttp.Handler())
+	metricsHandler := promhttp.Handler()
+	if s.State != nil {
+		metricsHandler = promhttp.InstrumentMetricHandler(prometheus.DefaultRegisterer, promhttp.HandlerFor(s.State, promhttp.HandlerOpts{}))
+	}
+	mux.Handle("/metrics", metricsHandler)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		st, ok := internal.GetHealth("anubis")
 		if !ok {
