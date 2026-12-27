@@ -1,0 +1,78 @@
+# Merges new commits of TecharoHQ/anubis into this fork once a day.
+#
+# Nothing is pushed unless the merge is clean, the code builds, the tests pass
+# and the binary answers. Otherwise the run fails, GitHub mails the owner and
+# main stays as it is. Servers are not touched: ubuntu-setup-script builds one
+# pinned commit.
+name: Merge upstream
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream-sync
+
+jobs:
+  # Runs upstream's code, so this job can only read.
+  merge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.merge.outputs.changed }}
+      upstream: ${{ steps.merge.outputs.upstream }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - id: merge
+        run: uss/upstream-sync.sh merge
+      - if: steps.merge.outputs.changed == 'true'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - if: steps.merge.outputs.changed == 'true'
+        run: uss/upstream-sync.sh commit
+      # Before the tests, so nothing they run can change what is pushed.
+      - if: steps.merge.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sync
+          path: sync.bundle
+          if-no-files-found: error
+          retention-days: 3
+      - if: steps.merge.outputs.changed == 'true'
+        run: uss/upstream-sync.sh test
+
+  # May write, so this job runs nothing of what was merged.
+  push:
+    needs: merge
+    if: needs.merge.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          # Optional, see uss/README.md; without it the run's own token is used.
+          ssh-key: ${{ secrets.SYNC_DEPLOY_KEY }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sync
+          path: ${{ runner.temp }}
+      - env:
+          BUNDLE: ${{ runner.temp }}/sync.bundle
+          UPSTREAM: ${{ needs.merge.outputs.upstream }}
+        run: uss/upstream-sync.sh push

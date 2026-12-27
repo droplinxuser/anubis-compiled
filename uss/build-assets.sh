@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate the committed build outputs of the uss branch with Go alone:
+# Regenerate the committed build outputs of this fork with Go alone:
 # templ components (*_templ.go), the challenge JavaScript (esbuild, run from
 # the Go module proxy, checksum-verified) and the JS locale files.  Servers
 # then build with `go build ./cmd/anubis` and nothing else.

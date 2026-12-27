@@ -1,8 +1,22 @@
-# uss branch
+# This fork
 
-The Anubis build that ubuntu-setup-script compiles on each server.  Upstream:
-TecharoHQ/anubis at the commit this branch starts from.
+The Anubis build that ubuntu-setup-script compiles on each server.  Everything
+is on `main`: upstream (TecharoHQ/anubis) plus our changes.
 
+* **Upstream commits come in by themselves.**  `.github/workflows/upstream-sync.yml`
+  merges them once a day (03:17 UTC, or "Run workflow" by hand).  It pushes
+  only when the merge is clean, the build and tests pass and the binary
+  answers; otherwise the run fails and `main` stays as it is.  Servers keep
+  the commit pinned in ubuntu-setup-script (`anubis-build.conf`) until that
+  is changed.  Upstream's own workflows (Docker images, docs) are removed.
+  A failed run is solved on a computer: `uss/upstream-sync.sh merge` (solve
+  what it names), `commit`, `test`, then `git push`.  Never use "Discard
+  commits" of GitHub's Sync fork button: it throws our changes away.
+  Should GitHub refuse the push because upstream touched a workflow file
+  ("workflows permission"), add a deploy key with write access and store its
+  private half as the Actions secret `SYNC_DEPLOY_KEY`.
+  GitHub switches the schedule off after 60 days without a commit here; the
+  Actions tab switches it on again.
 * **Go-only build.**  `CGO_ENABLED=0 go build ./cmd/anubis`; the generated
   templ components, the challenge JavaScript and the JS locales are
   committed (regenerate with `uss/build-assets.sh`, Go alone: esbuild runs
