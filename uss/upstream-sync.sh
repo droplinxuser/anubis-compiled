@@ -84,7 +84,10 @@ do_commit() {
 do_test() {
   local dir pid code=''
   go vet ./cmd/anubis ./lib/... ./internal/...
-  go test ./web/... ./lib/... ./cmd/anubis/... ./internal/...
+  # No browser tests (upstream's `npm test` skips them too): on a runner they
+  # would start, and they need the WebAssembly challenges and the bot rules
+  # that this fork removed.
+  SKIP_INTEGRATION=1 go test ./web/... ./lib/... ./cmd/anubis/... ./internal/...
   dir=$(mktemp -d)
   CGO_ENABLED=0 go build -trimpath -buildvcs=false -o "$dir/anubis" ./cmd/anubis
 
@@ -92,8 +95,9 @@ do_test() {
   od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > "$dir/key"
   BIND=$dir/a.sock ED25519_PRIVATE_KEY_HEX_FILE=$dir/key "$dir/anubis" &
   pid=$!
+  # --compressed: one in 64 clients that do not accept gzip is turned away.
   ask() {
-    curl -s -o "$dir/page" -w '%{http_code}' --max-time 5 --unix-socket "$dir/a.sock" \
+    curl -s --compressed -o "$dir/page" -w '%{http_code}' --max-time 5 --unix-socket "$dir/a.sock" \
       -H 'X-Real-IP: 192.0.2.1' -A 'Mozilla/5.0' "http://forum.example$1" || true
   }
   for _ in {1..50}; do
