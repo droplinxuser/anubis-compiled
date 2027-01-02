@@ -48,8 +48,10 @@ is on `main`: upstream (TecharoHQ/anubis) plus our changes.
 * **Signs of automation, counted only.**  `web/js/lib/signals.ts` sends a few
   letters with the solved challenge; `lib/solver_signals.go` adds them to
   `anubis_solver_class_total`, `anubis_solver_signals_total` and
-  `anubis_solver_utc_offset_total`.  Nobody is refused for them, and no
-  address, user agent or other trace of a visitor is kept.
+  `anubis_solver_utc_offset_total`.  A Linux PC or server that names
+  another system (`hidden_linux`) is kept apart from a phone in desktop mode
+  (`phone_as_desktop`), which is no sign of automation.  Nobody is refused for
+  them, and no address, user agent or other trace of a visitor is kept.
 * **Cookies:** `uss_pass-auth` (7 days, HttpOnly, Secure, SameSite=Lax, bound
   to the client address), no dynamic suffix.
   An IPv6 client gets `uss_pass-auth6` instead when nginx sends

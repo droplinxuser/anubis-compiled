@@ -45,7 +45,9 @@ var reportedSignals = map[rune]signal{
 	'w': {"webdriver", true},            // navigator.webdriver is set
 	'l': {"no_languages", true},         // the browser names no language
 	'm': {"phone_without_touch", false}, // a phone's user agent, no touch screen; older Firefox with resistFingerprinting too
-	'p': {"platform_differs", true},     // navigator.platform contradicts the user agent
+	's': {"hidden_linux", true},         // a Linux PC or server that names another system
+	'd': {"phone_as_desktop", false},    // a phone or tablet in desktop mode
+	'p': {"platform_differs", true},     // navigator.platform contradicts the user agent in another way
 	'y': {"no_layout", true},            // the page has no width: nothing is laid out
 	'z': {"no_window", false},           // no outer window size; some in-app browsers too
 	'x': {"report_failed", false},       // the script could not read the browser
