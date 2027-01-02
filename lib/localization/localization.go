@@ -79,6 +79,18 @@ func (ls *LocalizationService) GetLocalizer(lang string) *i18n.Localizer {
 	return i18n.NewLocalizer(ls.bundle, lang)
 }
 
+// firstLanguages cuts an Accept-Language header after the last whole entry
+// within 200 bytes (uss).  Every text of a page is matched against the whole
+// list, so one of 32 KB kept Anubis busy long enough for nginx to take it for
+// an outage and serve the page unchecked.
+func firstLanguages(header string) string {
+	const limit = 200
+	if len(header) <= limit {
+		return header
+	}
+	return header[:max(strings.LastIndexByte(header[:limit], 0x2c), 0)]
+}
+
 func (ls *LocalizationService) GetLocalizerFromRequest(r *http.Request) *i18n.Localizer {
 	if ls == nil || ls.bundle == nil {
 		// Fallback to a basic bundle if service is not properly initialized
@@ -86,7 +98,7 @@ func (ls *LocalizationService) GetLocalizerFromRequest(r *http.Request) *i18n.Lo
 		bundle.RegisterUnmarshalFunc("json", json.Unmarshal)
 		return i18n.NewLocalizer(bundle, "en")
 	}
-	acceptLanguage := r.Header.Get("Accept-Language")
+	acceptLanguage := firstLanguages(r.Header.Get("Accept-Language"))
 
 	// Parse Accept-Language header to properly handle quality factors
 	// The language.ParseAcceptLanguage function returns tags sorted by quality

@@ -831,6 +831,7 @@ func (s *Server) PassChallenge(w http.ResponseWriter, r *http.Request) {
 		asn, asnDesc := asnFromContext(r.Context())
 		challengesValidated.WithLabelValues(rule.Challenge.Algorithm, asn, asnDesc).Inc()
 	}
+	countSolver(r, chall, time.Now())
 	lg.DebugContext(r.Context(), "challenge passed, redirecting to app")
 	http.Redirect(w, r, s.withRefererAttributionQuery(redir, chall.Metadata["Referer"], r.Host), http.StatusFound)
 }

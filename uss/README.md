@@ -30,6 +30,26 @@ is on `main`: upstream (TecharoHQ/anubis) plus our changes.
 * **Removed:** the WebAssembly and preact challenges (Rust/npm toolchains),
   the mascot images and the footer branding, the npm SHA-256 dependency
   (`web/js/lib/sha256.ts`).
+* **One-page challenge.**  The challenge page carries its script, the worker
+  source and its texts (`lib/challenge/proofofwork/inline.go`), so a browser
+  needs no further file before it can solve it.  The files stay served at
+  their own addresses for pages that were open during an update.  What is the
+  same in every page (scripts, styles) is compressed once at start and copied
+  into each answer (`PrecompressedText`, `internal/gzip.go`).
+* **Faster proof of work.**  The worker hashes synchronously and keeps the
+  state after the 128 constant characters, so a try costs one SHA-256 block
+  (`web/js/lib/sha256.ts`).  Difficulty and answer format are upstream's.
+* **Long waiting line.**  The socket takes as many waiting connections as
+  `net.core.somaxconn` allows (`internal/backlog_linux.go`).  Under the unit's
+  `ProcSubset=pid` Go falls back to 128; in a flood nginx could not connect
+  then, took that for an outage and served pages unchecked.
+* **Short language lists.**  Only the first 200 bytes of `Accept-Language`
+  count: an endless list kept the renderer busy.
+* **Signs of automation, counted only.**  `web/js/lib/signals.ts` sends a few
+  letters with the solved challenge; `lib/solver_signals.go` adds them to
+  `anubis_solver_class_total`, `anubis_solver_signals_total` and
+  `anubis_solver_utc_offset_total`.  Nobody is refused for them, and no
+  address, user agent or other trace of a visitor is kept.
 * **Cookies:** `uss_pass-auth` (7 days, HttpOnly, Secure, SameSite=Lax, bound
   to the client address), no dynamic suffix.
   An IPv6 client gets `uss_pass-auth6` instead when nginx sends

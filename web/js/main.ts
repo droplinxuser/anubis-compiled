@@ -1,6 +1,7 @@
 import { waitForExtensions } from "@lib/extensions";
 import algorithms from "./algorithms";
 import { fetchWithBackoff } from "./lib/backoff";
+import { collectSignals } from "@lib/signals";
 import { g, u, j } from "@lib/xeact.mjs";
 
 // Tell the inline bootstrap in the challenge page that this script made it off
@@ -70,8 +71,14 @@ const getRedirectUrl = (): string | null => {
 let translations: Record<string, string> = {};
 let currentLang;
 
-// Initialize translations
+// Initialize translations.  The challenge page carries its own texts
+// (anubis_texts), which saves a request; other pages load the locale file.
 const initTranslations = async () => {
+  const embedded = j("anubis_texts");
+  if (embedded !== null) {
+    translations = embedded;
+    return;
+  }
   currentLang = await getBrowserLanguage();
   translations = await loadTranslations(currentLang);
 };
@@ -172,7 +179,7 @@ interface OhNoesParams {
 
   try {
     const t0 = Date.now();
-    const { hash, nonce } = await process(
+    const solving = process(
       { basePrefix, version: anubisVersion, algorithm: rules.algorithm },
       challenge.randomData,
       rules.difficulty,
@@ -207,6 +214,9 @@ interface OhNoesParams {
         }
       },
     );
+    // While the workers start, so it delays nothing.
+    const signals = collectSignals();
+    const { hash, nonce } = await solving;
     const t1 = Date.now();
     console.log({ hash, nonce });
 
@@ -232,6 +242,7 @@ interface OhNoesParams {
             nonce,
             redir,
             elapsedTime: `${t1 - t0}`,
+            sig: signals,
           }),
         );
       }
@@ -247,6 +258,7 @@ interface OhNoesParams {
           nonce,
           redir,
           elapsedTime: `${t1 - t0}`,
+          sig: signals,
         }),
       );
     }

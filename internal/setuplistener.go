@@ -75,6 +75,8 @@ func SetupListener(network, address, socketMode string) (net.Listener, string, e
 		return nil, "", fmt.Errorf("failed to bind to %s: %w", formattedAddress, err)
 	}
 
+	raiseBacklog(ln)
+
 	// additional permission handling for unix sockets
 	if network == "unix" {
 		mode, err := strconv.ParseUint(socketMode, 8, 0)

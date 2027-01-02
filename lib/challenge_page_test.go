@@ -16,14 +16,16 @@ import (
 // its work to main.mjs also ships the bootstrap watchdog that re-injects
 // main.mjs when it fails to load.
 func TestChallengePagesHaveScriptWatchdog(t *testing.T) {
+	// uss: the proof of work carries main.mjs in the page, so nothing can fail to
+	// load there (lib/challenge/proofofwork/inline_test.go).
 	needsWatchdog := map[string]bool{
 		"argon2id":    true,
-		"fast":        true,
+		"fast":        false,
 		"hashx":       true,
 		"metarefresh": false,
 		"preact":      false,
 		"sha256":      true,
-		"slow":        true,
+		"slow":        false,
 	}
 
 	methods := challenge.Methods()
@@ -62,7 +64,7 @@ func TestChallengePagesHaveScriptWatchdog(t *testing.T) {
 			}
 
 			out := sb.String()
-			markers := []string{`id="anubis-main"`, `id="anubis-script-error"`, `id="progress"`}
+			markers := []string{`id="anubis-script-error"`}
 
 			for _, marker := range markers {
 				got := strings.Contains(out, marker)

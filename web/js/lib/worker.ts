@@ -1,4 +1,5 @@
 import { fetchWithBackoff, isAbortError } from "@lib/backoff";
+import { g } from "@lib/xeact.mjs";
 
 export const getHardwareConcurrency = () =>
   navigator.hardwareConcurrency !== undefined
@@ -82,9 +83,14 @@ export const createWorkerSpawner = async (
 
   let blobURL: string;
   try {
-    const response = await fetchWithBackoff(webWorkerURL, { signal });
+    // The challenge page carries the worker source, which saves a request.
+    const embedded = g("anubis-worker");
+    const source =
+      embedded !== null
+        ? embedded.textContent!
+        : await (await fetchWithBackoff(webWorkerURL, { signal })).text();
     blobURL = URL.createObjectURL(
-      new Blob([await response.text()], { type: "text/javascript" }),
+      new Blob([source], { type: "text/javascript" }),
     );
   } catch (err) {
     if (isAbortError(err)) {
